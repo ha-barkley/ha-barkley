@@ -111,7 +111,7 @@ jobs:
             --report-format sarif --report-path gitleaks.sarif
 
       - name: Upload Gitleaks results
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         if: always() && env.UPLOAD == 'true' && hashFiles('gitleaks.sarif') != ''
         with:
           sarif_file: gitleaks.sarif
@@ -144,7 +144,7 @@ jobs:
             semgrep.sarif > semgrep.upload.sarif
 
       - name: Upload Semgrep results
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         if: always() && env.UPLOAD == 'true' && hashFiles('semgrep.upload.sarif') != ''
         with:
           sarif_file: semgrep.upload.sarif
@@ -172,7 +172,7 @@ jobs:
           output: trivy-fs.sarif
 
       - name: Upload Trivy results
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         if: always() && env.UPLOAD == 'true' && hashFiles('trivy-fs.sarif') != ''
         with:
           sarif_file: trivy-fs.sarif
@@ -210,7 +210,7 @@ jobs:
             --output cli --output sarif --output-file-path .
 
       - name: Upload Checkov results
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         if: always() && env.UPLOAD == 'true' && hashFiles('results_sarif.sarif') != ''
         with:
           sarif_file: results_sarif.sarif
@@ -246,7 +246,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: ${{ matrix.language }}
           build-mode: none
@@ -256,7 +256,7 @@ jobs:
               - tests/rules
               - demo
 
-      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: "/language:${{ matrix.language }}"
 
@@ -299,7 +299,7 @@ jobs:
           output: trivy-image-vuln.sarif
 
       - name: Upload image CVE results
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         if: always() && env.UPLOAD == 'true' && hashFiles('trivy-image-vuln.sarif') != ''
         with:
           sarif_file: trivy-image-vuln.sarif
@@ -328,7 +328,7 @@ jobs:
           output: trivy-image-config.sarif
 
       - name: Upload image configuration results
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         if: always() && env.UPLOAD == 'true' && hashFiles('trivy-image-config.sarif') != ''
         with:
           sarif_file: trivy-image-config.sarif

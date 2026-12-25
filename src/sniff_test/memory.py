@@ -21,6 +21,9 @@ The guard never touches a score: a refused scan simply doesn't exist.
 
 from __future__ import annotations
 
+import ctypes
+import os
+import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -133,6 +136,45 @@ def cgroup_limit(root: Path = CGROUP) -> tuple[int, int] | None:
         used = _read_int(root / used_f) or 0
         return limit, max(0, used - _stat(root / stat_f, key))
     return None
+
+
+# glibc's mallopt() option for the most arenas (heaps) one process makes; malloc.h
+_M_ARENA_MAX = -8
+ARENAS = 2
+
+
+def _libc() -> ctypes.CDLL | None:
+    """The C library this process runs on; None off Linux."""
+    if not sys.platform.startswith("linux"):
+        return None
+    try:
+        return ctypes.CDLL(None)
+    except OSError:
+        return None
+
+
+def limit_arenas(n: int = ARENAS) -> bool:
+    """Keep the server from holding one heap per thread. True when the limit is set.
+
+    glibc gives threads their own arena (up to 8 per core), and an arena keeps most of
+    what its biggest job needed. The worker's threads take turns, so over days each ends
+    up holding a big scan's memory, even with Parallel scans at 1. Call it before any
+    thread starts. Nothing happens on another C library (musl has no mallopt), or when
+    the owner set glibc's own limit."""
+    env = os.environ
+    if env.get("MALLOC_ARENA_MAX") or "malloc.arena_max" in env.get("GLIBC_TUNABLES", ""):
+        return False
+    fn = getattr(_libc(), "mallopt", None)
+    return fn is not None and fn(_M_ARENA_MAX, n) == 1
+
+
+def trim() -> bool:
+    """Hand freed memory back to the system (glibc's malloc_trim); True when it gave some.
+
+    After a big scan glibc keeps freed pages for later use. The next scan may be a day
+    away, and Home Assistant shares the box."""
+    fn = getattr(_libc(), "malloc_trim", None)
+    return fn is not None and fn(0) == 1
 
 
 def check(path: Path = MEMINFO, cgroup: Path = CGROUP) -> Memory:

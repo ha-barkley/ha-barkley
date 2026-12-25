@@ -471,8 +471,9 @@ def _new_version_thread(store: Any, start: Any, panel_url: str) -> None:
 
 
 def _serve(args: argparse.Namespace, out: Console, err: Console) -> int:
-    from sniff_test import server
+    from sniff_test import memory, server
 
+    memory.limit_arenas()  # before any thread starts
     store = _open_store(args.store, err)
     if store is None:
         err.print(f"[red]🐕 serve needs --store (or ${STORE_ENV})[/]")

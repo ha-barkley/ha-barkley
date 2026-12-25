@@ -546,6 +546,7 @@ class Worker:
                     except Exception as ex:  # a hook never breaks the worker
                         print(f"job {job.id} hook failed: {type(ex).__name__}: {ex}",
                               file=sys.stderr, flush=True)  # fmt: skip
+                memory.trim()  # a scan's freed memory goes back to the box
                 self._q.task_done()
 
 
@@ -2696,10 +2697,14 @@ class Panel:
             self._installed = InstalledState(list(items), dict(other), None, time.time())
 
     def diff(self, old: int, new: int) -> dict[str, Any]:
-        """Stored reports never change, so a diff of two of them is computed once."""
+        """Stored reports never change, so a diff of two of them is kept (bounded)."""
         key = (old, new)
         if key not in self._diffs:
-            self._diffs[key] = diff_reports(self.store.report(old), self.store.report(new))
+            d = diff_reports(self.store.report(old), self.store.report(new))
+            if len(self._diffs) >= _REPORTS_KEPT:
+                self._diffs.pop(next(iter(self._diffs)), None)
+            self._diffs[key] = d
+            return d
         return self._diffs[key]
 
     def _ai_call(
